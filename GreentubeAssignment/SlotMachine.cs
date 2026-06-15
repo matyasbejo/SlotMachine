@@ -81,8 +81,8 @@ namespace GreentubeAssignment
         public int CheckAndGeneratePayout(IEnumerable<ReelItems> spinResult)
         {
             ArgumentNullException.ThrowIfNull(spinResult, nameof(spinResult));
-            bool isJokerWin = spinResult.Distinct().Count() == 2 && !spinResult.Contains(ReelItems.Star) && spinResult.Contains(ReelItems.Joker) && spinResult.Count(reelItem => reelItem == ReelItems.Joker) == 1;
-            bool isFullWin = spinResult.Distinct().Count() == 1 && !spinResult.Contains(ReelItems.Star) && !spinResult.Contains(ReelItems.Joker);
+            bool isJokerWin = spinResult.Distinct().Count() == 2 && spinResult.Contains(ReelItems.Joker) && !spinResult.Contains(ReelItems.Star);
+            bool isFullWin = spinResult.Distinct().Count() == 1 && !spinResult.Contains(ReelItems.Joker) && !spinResult.Contains(ReelItems.Star);
 
             if (isFullWin || isJokerWin)
             {

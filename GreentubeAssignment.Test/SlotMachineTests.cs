@@ -1,4 +1,5 @@
-﻿using NUnit.Framework;
+﻿using GreentubeAssignment.RandomProviders;
+using NUnit.Framework;
 
 namespace GreentubeAssignment.Test
 {
@@ -44,11 +45,18 @@ namespace GreentubeAssignment.Test
         public void Setup()
         {
             List<Reel> reels = new List<Reel> { new Reel(reelLayout1), new Reel(reelLayout2), new Reel(reelLayout3) };
-            slotMachine = new SlotMachine(reels, payoutPerReelItem);
+            IRandomGenerator cryptographyRandomGenerator = new CryptographyRandomGenerator();
+            slotMachine = new SlotMachine(reels, payoutPerReelItem, cryptographyRandomGenerator);
         }
 
-        [Test, TestCaseSource(typeof(CheckAndGeneratePayoutTestData), nameof(CheckAndGeneratePayoutTestData.TestCases))]
-        public void CheckAndGeneratePayoutTest(string TestCaseName, List<ReelItems> reelItems, int expectedPayout)
+        [Test, TestCaseSource(typeof(CheckAndGenerateFullWinTestData), nameof(CheckAndGenerateFullWinTestData.TestCases))]
+        public void CheckAndGenerateFullWinTest(string TestCaseName, List<ReelItems> reelItems, int expectedPayout)
+        {
+            Assert.That(slotMachine.CheckAndGeneratePayout(reelItems), Is.EqualTo(expectedPayout));
+        }
+
+        [Test, TestCaseSource(typeof(CheckAndGenerateJokerWinTestData), nameof(CheckAndGenerateJokerWinTestData.TestCases))]
+        public void CheckAndGenerateJokerWinTest(string TestCaseName, List<ReelItems> reelItems, int expectedPayout)
         {
             Assert.That(slotMachine.CheckAndGeneratePayout(reelItems), Is.EqualTo(expectedPayout));
         }
@@ -59,23 +67,33 @@ namespace GreentubeAssignment.Test
             Assert.That(slotMachine.CheckAndGenerateFreeSpin(reelItems), Is.EqualTo(expectedFreeSpins));
         }
     }
-    internal class CheckAndGeneratePayoutTestData
+    internal class CheckAndGenerateFullWinTestData
     {
         public static IEnumerable<object[]> TestCases()
         {
             yield return new object[] { "3Ace", new List<ReelItems> { ReelItems.Ace, ReelItems.Ace, ReelItems.Ace }, 50 };
-            yield return new object[] { "2Ace1Joker", new List<ReelItems> { ReelItems.Joker, ReelItems.Ace, ReelItems.Ace }, 50 };
             yield return new object[] { "3King", new List<ReelItems> { ReelItems.King, ReelItems.King, ReelItems.King }, 25 };
-            yield return new object[] { "2King1Joker", new List<ReelItems> { ReelItems.Joker, ReelItems.King, ReelItems.King }, 25 };
             yield return new object[] { "3Queen", new List<ReelItems> { ReelItems.Queen, ReelItems.Queen, ReelItems.Queen }, 15 };
-            yield return new object[] { "2Queen1Joker", new List<ReelItems> { ReelItems.Joker, ReelItems.Queen, ReelItems.Queen }, 15 }; 
             yield return new object[] { "3Jack", new List<ReelItems> { ReelItems.Jack, ReelItems.Jack, ReelItems.Jack }, 8 };
-            yield return new object[] { "2Jack1Joker", new List<ReelItems> { ReelItems.Joker, ReelItems.Jack, ReelItems.Jack }, 8 };
             yield return new object[] { "3Ten", new List<ReelItems> { ReelItems.Ten, ReelItems.Ten, ReelItems.Ten }, 8 };
+        }
+    }
+
+    internal class CheckAndGenerateJokerWinTestData
+    {
+        public static IEnumerable<object[]> TestCases()
+        {
+            yield return new object[] { "2Ace1Joker", new List<ReelItems> { ReelItems.Joker, ReelItems.Ace, ReelItems.Ace }, 50 };
+            yield return new object[] { "1Ace2Joker", new List<ReelItems> { ReelItems.Joker, ReelItems.Joker, ReelItems.Ace }, 50 };
+            yield return new object[] { "2King1Joker", new List<ReelItems> { ReelItems.Joker, ReelItems.King, ReelItems.King }, 25 };
+            yield return new object[] { "1King2Joker", new List<ReelItems> { ReelItems.Joker, ReelItems.Joker, ReelItems.King }, 25 };
+            yield return new object[] { "2Queen1Joker", new List<ReelItems> { ReelItems.Joker, ReelItems.Queen, ReelItems.Queen }, 15 };
+            yield return new object[] { "1Queen2Joker", new List<ReelItems> { ReelItems.Joker, ReelItems.Joker, ReelItems.Queen }, 15 };
+            yield return new object[] { "2Jack1Joker", new List<ReelItems> { ReelItems.Joker, ReelItems.Jack, ReelItems.Jack }, 8 };
+            yield return new object[] { "1Jack2Joker", new List<ReelItems> { ReelItems.Joker, ReelItems.Joker, ReelItems.Jack }, 8 };
             yield return new object[] { "2Ten1Joker", new List<ReelItems> { ReelItems.Joker, ReelItems.Ten, ReelItems.Ten }, 8 };
-            yield return new object[] { "1King2Joker", new List<ReelItems> { ReelItems.King, ReelItems.Joker, ReelItems.Joker }, 0};
-            yield return new object[] { "1King2Queen", new List<ReelItems> { ReelItems.King, ReelItems.Queen, ReelItems.Queen }, 0};
-            yield return new object[] { "1King1Queen1Ten", new List<ReelItems> { ReelItems.King, ReelItems.Queen, ReelItems.Ten }, 0};
+            yield return new object[] { "1Ten2Joker", new List<ReelItems> { ReelItems.Joker, ReelItems.Joker, ReelItems.Ten }, 8 };
+            yield return new object[] { "1King1Queen1Ten", new List<ReelItems> { ReelItems.King, ReelItems.Queen, ReelItems.Ten }, 0 };
         }
     }
 
