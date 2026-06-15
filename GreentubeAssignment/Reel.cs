@@ -9,7 +9,7 @@ namespace GreentubeAssignment
 {
     public class Reel
     {
-        IList<ReelItems> layout;
+        public IList<ReelItems> Layout { get; private set; }
 
         public Reel(IList<ReelItems> layout)
         {
@@ -17,13 +17,7 @@ namespace GreentubeAssignment
             {
                 throw new ArgumentException("Reel layout must contain exactly 20 items.");
             }
-            this.layout = layout;
-        }
-
-        public ReelItems GetRandomItemFromReel()
-        {
-            int index = RandomNumberGenerator.GetInt32(0, layout.Count); //gets random from OS directly, does not depend on seed like System.Random
-            return layout[index];
+            this.Layout = layout;
         }
     }
 }

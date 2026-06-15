@@ -13,13 +13,16 @@ namespace GreentubeAssignment
     {
         List<Reel> reels;
         Dictionary<ReelItems, int> payoutPerReelItem;
+        IRandomGenerator randomGenerator;
 
         int runningTotal = 0;
         int pricePerSpin = 1;
 
-        public SlotMachine(IEnumerable<Reel> reels, IDictionary<ReelItems, int> payoutPerReelItem)
+        public SlotMachine(IEnumerable<Reel> reels, IDictionary<ReelItems, int> payoutPerReelItem, IRandomGenerator random)
         {
             ArgumentNullException.ThrowIfNull(payoutPerReelItem, nameof(payoutPerReelItem));
+            ArgumentNullException.ThrowIfNull(random, nameof(random));
+
             if (payoutPerReelItem.Count != (Enum.GetValues<ReelItems>().Length - 2))
             {
                 throw new ArgumentException("One or more definition missing from payout table", nameof(payoutPerReelItem));
@@ -32,6 +35,7 @@ namespace GreentubeAssignment
 
             this.reels = reels.ToList();
             this.payoutPerReelItem = payoutPerReelItem.ToDictionary();
+            this.randomGenerator = random;
         }
 
         public string Spin(Player player)
@@ -67,7 +71,8 @@ namespace GreentubeAssignment
             List<ReelItems> spinResult = new List<ReelItems>();
             foreach (var reel in reels)
             {
-                ReelItems spinnedItem = reel.GetRandomItemFromReel();
+                int randomIndex = randomGenerator.GetRandomInt(0, reel.Layout.Count);
+                ReelItems spinnedItem = reel.Layout[randomIndex];
                 spinResult.Add(spinnedItem);
             }
             return spinResult;
