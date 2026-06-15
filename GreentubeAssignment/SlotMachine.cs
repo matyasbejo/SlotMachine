@@ -1,4 +1,5 @@
-﻿using System;
+﻿using GreentubeAssignment.RandomProviders;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection.Metadata;
@@ -15,8 +16,11 @@ namespace GreentubeAssignment
         Dictionary<ReelItems, int> payoutPerReelItem;
         IRandomGenerator randomGenerator;
 
-        int runningTotal = 0;
-        int pricePerSpin = 1;
+        public int RemainingSpins { get; private set; }
+
+        int remainingFreeSpins;
+        int runningTotal;
+        double pricePerSpin = 1;
 
         public SlotMachine(IEnumerable<Reel> reels, IDictionary<ReelItems, int> payoutPerReelItem, IRandomGenerator random)
         {
@@ -41,18 +45,18 @@ namespace GreentubeAssignment
         public string Spin(Player player)
         {
             ArgumentNullException.ThrowIfNull(player, nameof(player));
-            if (!canPlayerSpin(player))
+            if (!canMachineSpin())
             {
-                throw new Exception("Player does not have enough balance or free spins to spin.");
+                throw new Exception("Machine does not have any games left!");
             }
+            checkAndDecreaseMachineSpins();
 
-            chargePlayer(player);
             List<ReelItems> spinResult = generateSpinResult();
 
             runningTotal += CheckAndGeneratePayout(spinResult);
-            player.FreeSpins += CheckAndGenerateFreeSpin(spinResult);
+            this.remainingFreeSpins += CheckAndGenerateFreeSpin(spinResult);
 
-            return $"{spinResult[0]}\t{spinResult[1]}\t{spinResult[2]}\t Running total: {runningTotal}\tBalance: {player.Balance}\tFree spins: {player.FreeSpins}";
+            return $"{spinResult[0]}\t{spinResult[1]}\t{spinResult[2]}\t Running total: {runningTotal}\tRemaining games: {RemainingSpins}\tFree spins: {remainingFreeSpins}";
         }
 
         public string Payout(Player player)
@@ -111,9 +115,33 @@ namespace GreentubeAssignment
             return 0;
         }
 
-        bool canPlayerSpin(Player player)
+        public double InsertCoins(double amount)
         {
-            if (player.Balance < pricePerSpin && player.FreeSpins == 0)
+            if(amount < pricePerSpin)
+            {
+                throw new Exception("Inserted amount is less than the price per spin.");
+            
+            }
+            RemainingSpins = Convert.ToInt32(Math.Floor(amount / pricePerSpin));
+            return amount % pricePerSpin;
+        }
+
+        void checkAndDecreaseMachineSpins()
+        {
+            if (remainingFreeSpins > 0)
+            {
+                remainingFreeSpins--;
+                Console.WriteLine("Machine used a free spin");
+            }
+            else
+            {
+                RemainingSpins--;
+            }
+        }
+
+        bool canMachineSpin()
+        {
+            if (this.RemainingSpins == 0)
             {
                 return false;
             }

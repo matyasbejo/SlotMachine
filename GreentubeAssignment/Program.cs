@@ -1,4 +1,8 @@
 ﻿using GreentubeAssignment;
+using GreentubeAssignment.RandomProviders;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Reflection.PortableExecutable;
 using System.Security.Cryptography;
 
 namespace GreentubeAssignment
@@ -39,19 +43,41 @@ namespace GreentubeAssignment
         static void Main(string[] args)
         {
             List<Reel> reels = new List<Reel> { new Reel(reelLayout1), new Reel(reelLayout2), new Reel(reelLayout3) }; 
-            SlotMachine slotMachine = new SlotMachine(reels, payoutPerReelItem); 
-            Player player = new Player("John Doe", 30);
 
-            int startingBalance = player.Balance;
+            IRandomGenerator cryptographyRandomGenerator = new CryptographyRandomGenerator();
+            SlotMachine slotMachine = new SlotMachine(reels, payoutPerReelItem, cryptographyRandomGenerator); 
+            Player player = new Player("John Doe", 3000);
+
+            Console.WriteLine("Welcome to the machine!");
+
+            double startingBalance = player.Balance;
             bool continueGame;
-
             do {
+                while (true)
+                {
+                    try
+                    {
+                        Console.Write("Insert coins to start playing: ");
+                        double coins = double.Parse(Console.ReadLine());
+                        player.InsertCoins(slotMachine, coins);
+                        break;
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"Invalid input, try again.");
+                    }
+                }
+
                 try 
                 {
-                    while (player.Balance > 0)
+                    int totalSpinCounter = 0;
+                    var spinsPayedFor = slotMachine.RemainingSpins;
+                    while (slotMachine.RemainingSpins > 0)
                     {
                         Console.WriteLine(slotMachine.Spin(player));
+                        totalSpinCounter++;
                     }
+                    Console.WriteLine($"Game ended, spins payed for: {spinsPayedFor}, total number of spins: {totalSpinCounter}");
                 }
                 catch (Exception ex)
                 {
@@ -76,7 +102,6 @@ namespace GreentubeAssignment
                     input = Console.ReadLine().ToLower();
                 } while(input != "y" && input != "n");
                 continueGame = input == "y";
-
             } while(continueGame);
 
             Console.WriteLine($"Game ended. Starting balance: {startingBalance} Closing balance: {player.Balance}");
